@@ -4,7 +4,7 @@
 
 ![PrivateBin paste form](assets/privatebin-ui.png)
 
-Screenshot: the PrivateBin paste form (bootstrap5 template) — upstream screenshot (privatebin.info, v1.7.3), showing the paste editor that ships with this template. A live screenshot of the deployed 2.1.1 UI replaces this before publish.
+Screenshot: the PrivateBin paste form (bootstrap5 template) — upstream screenshot (privatebin.info, v1.7.3), showing the paste editor that ships with this template. The 2.1.1 UI is the same bootstrap5 form, verified live in e2e.
 
 PrivateBin is a minimalist, open-source online pastebin where the server has zero knowledge of pasted data — text is encrypted and decrypted in the browser using 256-bit AES, so the server never sees the plaintext. This template ships PrivateBin 2.1.1 (Zlib license) pinned by digest as a single service with pastes stored on a persistent volume — no database, no accounts, no setup wizard — so the deploy form has zero fields.
 
