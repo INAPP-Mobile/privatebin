@@ -13,9 +13,14 @@
 #   no domain is known yet the line stays commented and PrivateBin
 #   guesses the base URL from the request.
 # - /srv/data is the volume (Filesystem model, pastes + comments).
-#   The wrapper runs as root (house style) so the root-owned
-#   Railway volume is writable; the upstream entrypoint still runs
-#   nginx + php-fpm exactly as designed.
+#   Railway mounts it root-owned, but the image is designed to run
+#   as UID 65534 (nobody) — php-fpm refuses to start as root without
+#   a pool `user` directive, and its socket would be root-owned so
+#   nginx's nobody workers could not connect. So the entrypoint
+#   does the root-only setup (port sed, basepath sed, volume chown)
+#   and then drops to 65534:82 with s6-setuidgid before starting
+#   the upstream entrypoint — the image then runs exactly as
+#   designed, with the volume chowned to the app user.
 # - conf.php is baked into the image at /srv/cfg/conf.php. If it is
 #   somehow missing, write the minimal config PrivateBin requires
 #   ([model] + [model_options]) so the app still boots.
@@ -27,8 +32,12 @@ PORT="${PORT:-8080}"
 sed -i "s/^    listen 8080 default_server;/    listen ${PORT} default_server;/; s/^    listen \[::\]:8080 default_server;/    listen [::]:${PORT} default_server;/" /etc/nginx/http.d/site.conf
 echo "nginx listen lines: $(grep -E 'listen' /etc/nginx/http.d/site.conf | tr '\n' ' ')"
 
-# 2. Volume layout (idempotent on every boot).
+# 2. Volume layout (idempotent on every boot). The volume is
+#    root-owned on Railway; chown it to the app user (65534:82)
+#    before dropping privileges, or php-fpm (nobody) cannot write
+#    pastes to it.
 mkdir -p /srv/data /srv/cfg
+chown 65534:82 /srv/data
 echo "Volume contents: $(ls /srv/data/ 2>&1 | tr '\n' ' ')"
 
 # 3. Config must exist — the image bakes it in, but never boot
@@ -44,4 +53,4 @@ if [ -n "$RAILWAY_PUBLIC_DOMAIN" ]; then
   echo "basepath: $(grep -E '^basepath' /srv/cfg/conf.php || echo '(commented)')"
 fi
 
-exec /etc/init.d/rc.local
+exec s6-setuidgid 65534:82 /etc/init.d/rc.local

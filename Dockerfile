@@ -28,10 +28,12 @@
 #
 # USER root: Railway mounts persistent volumes root-owned; the
 # image normally runs as UID 65534, which cannot write a
-# root-owned /srv/data. The wrapper runs as root (house style) so
-# pastes land on the volume, and the entrypoint only touches the
-# port + basepath — the upstream s6 entrypoint still starts nginx
-# and php-fpm exactly as designed.
+# root-owned /srv/data. The entrypoint runs as root only long
+# enough to remap the port, derive basepath, and chown the volume
+# to 65534:82, then drops to the app user with s6-setuidgid —
+# php-fpm refuses to run as root without a pool `user` directive
+# (proven 2026-12-03, first e2e boot), and the image is designed
+# to run entirely as 65534.
 #
 # Config: conf.php is baked into the image at /srv/cfg/conf.php
 # (Filesystem model, dir /srv/data, traffic limiter keyed on
