@@ -1,6 +1,6 @@
 # PrivateBin
 
-[![Deploy on Railway](https://railway.app/button.svg)](https://railway.com/deploy/privatebin?utm_campaign=privatebin)
+[![Deploy on Railway](https://railway.app/button.svg)](https://railway.com/deploy/privatebin-2?utm_campaign=privatebin)
 
 ![PrivateBin paste form](assets/privatebin-ui.png)
 

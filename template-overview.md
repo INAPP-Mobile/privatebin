@@ -1,6 +1,6 @@
 # Deploy and Host
 
-[![Deploy on Railway](https://railway.app/button.svg)](https://railway.com/deploy/privatebin?utm_campaign=privatebin)
+[![Deploy on Railway](https://railway.app/button.svg)](https://railway.com/deploy/privatebin-2?utm_campaign=privatebin)
 
 ![PrivateBin paste form](https://raw.githubusercontent.com/INAPP-Mobile/privatebin/main/assets/privatebin-ui.png)
 
